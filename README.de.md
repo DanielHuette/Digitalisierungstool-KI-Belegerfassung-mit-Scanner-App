@@ -1,4 +1,4 @@
-# KI-Belegerfassung
+# Digitalisierungstool: KI-Belegerfassung mit Scanner-App
 
 **Automatische KI-Belegerfassung & Rechnungsprüfung**
 
@@ -117,6 +117,26 @@ Grenzen: Die Dokumente sind erfunden, je Modell ein Lauf, die Antwortzeit hängt
 
 Ein fester Satz von 50 Dokumenten ([data/quality.jsonl](data/quality.jsonl)) läuft durch die Lösung im Betrieb, sobald sich Anweisungen, Regeln, Auslesen oder Modellwahl ändern. Ein neuer Stand ersetzt die Demo nur, wenn keine fehlerhafte Rechnung gebucht würde und höchstens ein Dokument schlechter entschieden wird als im gespeicherten Vergleichswert ([results/quality_baseline.json](results/quality_baseline.json), 50 von 50 richtig).
 
+## Scanner-App
+
+Die Scanner-App fotografiert Belege mit dem Handy, erkennt die Ränder des Blatts, entzerrt und filtert die Seite und macht daraus ein PDF. Mit „An Belegerfassung senden“ geht eine einzelne Seite als Bild an die Rechnungsprüfung, mehrere Seiten gehen als Stapel an die Stapelverarbeitung. Urteil, Gründe, Beträge und Kosten erscheinen direkt in der App.
+
+[Scanner-App für Android herunterladen](https://daniel-huette.repocity.io/belegerfassung/ki-belegerfassung-scanner.apk) · ab Android 10
+
+| Teil | Wie |
+|---|---|
+| App | Flutter ([scanner-app/](scanner-app)) |
+| Scannen | Randerkennung, Entzerren und Filter laufen auf dem Handy, ohne Internet |
+| Senden | dieselbe öffentliche Schnittstelle wie die Demo-Seite: `/belegerfassung/api/pruefen` für eine Seite, `/belegerfassung/api/stapel` für mehrere |
+| Fassungen | `--flavor belegerfassung` mit Senden-Knopf und Internet-Erlaubnis, `--flavor download` als reiner Scanner ohne Internet-Erlaubnis |
+| Tests | 29 Tests: Randerkennung, Entzerren, Filter, PDF-Größe je Stufe, Antworten der Belegerfassung, Fehlermeldungen, Größengrenzen, Knopf nur in der Fassung mit Senden |
+
+```bash
+cd scanner-app
+flutter test
+flutter build apk --flavor belegerfassung --dart-define=BELEGERFASSUNG_API=https://daniel-huette.repocity.io/belegerfassung/api
+```
+
 ## Betrieb
 
 Alles läuft auf einem Server bei Hostinger:
@@ -157,6 +177,7 @@ uv run pytest
 | `results/` | Rohantworten je Modell, `summary.json`, Tabellen; `results/stapel/` für Stapel |
 | `n8n/` | erzeugte Abläufe |
 | `web/` | Demo-Seite mit Stapel-Upload, Einzelprüfung und Kundenverwaltung |
+| `scanner-app/` | Scanner-App für das Handy mit Senden an die Belegerfassung |
 | `deploy/` | Datenbank-Schema, Behälter, Routen, Aktualisierungs-Zeitgeber |
 | `tests/` | Tests; JavaScript-Regeln gegen Python geprüft |
 

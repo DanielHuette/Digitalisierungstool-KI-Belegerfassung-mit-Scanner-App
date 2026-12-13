@@ -1,4 +1,4 @@
-# KI-Belegerfassung
+# Digitalisierungstool: KI-Belegerfassung mit Scanner-App
 
 **Automatic AI document capture and invoice checking**
 
@@ -117,6 +117,26 @@ Limitations: the documents are synthetic, one run per model, latency depends on 
 
 A fixed set of 50 documents ([data/quality.jsonl](data/quality.jsonl)) runs through the production setup whenever prompts, rules, parsing or the model choice change. A new version replaces the live demo only if no faulty invoice would be booked and at most one document is routed worse than the stored baseline ([results/quality_baseline.json](results/quality_baseline.json), 50 of 50 correct).
 
+## Scanner app
+
+The scanner app photographs receipts with the phone, detects the edges of the sheet, straightens and filters the page and turns it into a PDF. With "An Belegerfassung senden" (send to receipt capture) a single page goes to the invoice check as an image, several pages go to the stack processing. Verdict, reasons, amounts and cost appear directly in the app.
+
+[Download the scanner app for Android](https://daniel-huette.repocity.io/belegerfassung/ki-belegerfassung-scanner.apk) · Android 10 or newer
+
+| Part | How |
+|---|---|
+| App | Flutter ([scanner-app/](scanner-app)) |
+| Scanning | edge detection, straightening and filters run on the phone, without internet |
+| Sending | the same public interface as the demo page: `/belegerfassung/api/pruefen` for one page, `/belegerfassung/api/stapel` for several |
+| Editions | `--flavor belegerfassung` with the send button and internet permission, `--flavor download` as a plain scanner without internet permission |
+| Tests | 29 tests: edge detection, straightening, filters, PDF size per level, answers of the receipt capture, error messages, size limits, button only in the sending edition |
+
+```bash
+cd scanner-app
+flutter test
+flutter build apk --flavor belegerfassung --dart-define=BELEGERFASSUNG_API=https://daniel-huette.repocity.io/belegerfassung/api
+```
+
 ## Operation
 
 Everything runs on one Hostinger server:
@@ -157,6 +177,7 @@ uv run pytest
 | `results/` | raw answers per model, `summary.json`, tables; `results/stapel/` for stacks |
 | `n8n/` | generated workflows |
 | `web/` | demo page with stack upload, single invoice check and customer register |
+| `scanner-app/` | scanner app for the phone that sends to the receipt capture |
 | `deploy/` | database schema, containers, routes, update timer |
 | `tests/` | unit tests; JavaScript rules checked against Python |
 
